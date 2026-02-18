@@ -1,0 +1,90 @@
+import hashlib
+import time
+
+difficulty = 4
+mining_reward = 10
+
+
+class Block:
+
+    def __init__(self, index, data, previous_hash):
+
+        self.index = index
+        self.timestamp = time.time()
+        self.data = data
+        self.previous_hash = previous_hash
+        self.nonce = 0
+        self.hash = self.calculate_hash()
+
+
+    def calculate_hash(self):
+
+        value = str(self.index) + str(self.timestamp) + self.data + self.previous_hash + str(self.nonce)
+
+        return hashlib.sha256(value.encode()).hexdigest()
+
+
+    def mine_block(self):
+
+        while self.hash[:difficulty] != "0" * difficulty:
+
+            self.nonce += 1
+            self.hash = self.calculate_hash()
+
+        print("BLOCK MINED:", self.hash)
+
+
+
+class Blockchain:
+
+    def __init__(self):
+
+        self.chain = [self.create_genesis_block()]
+        self.pending_transactions = []
+        self.supply = 0
+
+
+    def create_genesis_block(self):
+
+        return Block(0, "Quantum Genesis", "0")
+
+
+    def get_latest_block(self):
+
+        return self.chain[-1]
+
+
+    def mine_pending(self):
+
+        block = Block(
+
+            len(self.chain),
+            str(self.pending_transactions),
+            self.get_latest_block().hash
+
+        )
+
+        block.mine_block()
+
+        self.chain.append(block)
+
+        self.pending_transactions = []
+
+        self.supply += mining_reward
+
+        print("Reward:", mining_reward)
+        print("Total Supply:", self.supply)
+
+
+
+# START
+
+qtc = Blockchain()
+
+qtc.pending_transactions.append("Quantum Transfer")
+
+qtc.mine_pending()
+
+qtc.pending_transactions.append("Quantum Transfer 2")
+
+qtc.mine_pending()
